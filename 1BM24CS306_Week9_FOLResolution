@@ -1,0 +1,150 @@
+
+# Knowledge Base using Propositional Logic
+# Prove a Query using Resolution
+# Detailed Step-by-Step Output
+
+def negate(literal):
+    if literal.startswith("~"):
+        return literal[1:]
+    return "~" + literal
+
+
+def display_clause(clause):
+    if len(clause) == 0:
+        return "EMPTY CLAUSE (□)"
+
+    return " OR ".join(sorted(clause))
+
+
+def resolve(c1, c2):
+    resolvents = []
+
+    for literal in c1:
+        opposite = negate(literal)
+
+        if opposite in c2:
+            new_clause = (c1 | c2) - {literal, opposite}
+            resolvents.append((literal, opposite,
+                               frozenset(new_clause)))
+
+    return resolvents
+
+
+def resolution(kb, query):
+
+    print("=" * 65)
+    print(" KNOWLEDGE BASE USING PROPOSITIONAL LOGIC")
+    print("        QUERY PROVING USING RESOLUTION")
+    print("=" * 65)
+
+    # Step 1: Display Knowledge Base
+    print("\nSTEP 1: KNOWLEDGE BASE")
+    print("-" * 65)
+
+    for i, clause in enumerate(kb, 1):
+        print(f"Clause {i}: {display_clause(clause)}")
+
+    # Step 2: Convert KB into CNF
+    print("\nSTEP 2: CONVERSION INTO CNF")
+    print("-" * 65)
+
+    print("Given statements:")
+    print("1. P -> Q")
+    print("2. Q -> R")
+    print("3. P is TRUE")
+
+    print("\nUsing implication rule:")
+    print("P -> Q = ~P OR Q")
+    print("Q -> R = ~Q OR R")
+
+    print("\nCNF Clauses:")
+    for i, clause in enumerate(kb, 1):
+        print(f"C{i}: {display_clause(clause)}")
+
+    # Step 3: Negate Query
+    print("\nSTEP 3: NEGATION OF QUERY")
+    print("-" * 65)
+
+    print("Given Query: R")
+    negated_query = negate(query)
+    print("Negated Query:", negated_query)
+    print("Add the negated query to the Knowledge Base.")
+
+    clauses = set(frozenset(c) for c in kb)
+    clauses.add(frozenset([negated_query]))
+
+    # Step 4: Resolution
+    print("\nSTEP 4: APPLY RESOLUTION RULE")
+    print("-" * 65)
+
+    print("Initial clauses:")
+    for i, clause in enumerate(sorted(
+            clauses, key=lambda x: sorted(x)), 1):
+        print(f"{i}. ({display_clause(clause)})")
+
+    step = 1
+
+    while True:
+        new_clauses = set()
+        clause_list = sorted(
+            clauses, key=lambda x: sorted(x)
+        )
+
+        for i in range(len(clause_list)):
+            for j in range(i + 1, len(clause_list)):
+
+                c1 = clause_list[i]
+                c2 = clause_list[j]
+
+                results = resolve(c1, c2)
+
+                for literal, opposite, result in results:
+
+                    print(f"\nResolution Step {step}:")
+                    print("Clause 1:", display_clause(c1))
+                    print("Clause 2:", display_clause(c2))
+                    print("Complementary literals:",
+                          literal, "and", opposite)
+
+                    print("Resolvent:",
+                          display_clause(result))
+
+                    step += 1
+
+                    if len(result) == 0:
+                        print("\n" + "=" * 65)
+                        print("EMPTY CLAUSE (□) DERIVED!")
+                        print("CONTRADICTION FOUND!")
+                        print("=" * 65)
+
+                        print("\nSTEP 5: FINAL RESULT")
+                        print("-" * 65)
+                        print("The negation of the query is FALSE.")
+                        print("Hence, the original query is TRUE.")
+                        print(f"\nQUERY '{query}' IS PROVED.")
+                        print("Knowledge Base entails the query.")
+                        return True
+
+                    new_clauses.add(result)
+
+        if new_clauses.issubset(clauses):
+            print("\nNo new clauses can be generated.")
+            print("Query cannot be proved.")
+            return False
+
+        clauses.update(new_clauses)
+
+
+# -------------------------------
+# MAIN PROGRAM
+# -------------------------------
+
+KB = [
+    {"~P", "Q"},   # P -> Q
+    {"~Q", "R"},   # Q -> R
+    {"P"}          # P is true
+]
+
+query = "R"
+
+resolution(KB, query)

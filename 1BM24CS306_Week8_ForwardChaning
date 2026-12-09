@@ -1,0 +1,82 @@
+
+print("=" * 60)
+print("   FORWARD CHAINING USING FIRST ORDER LOGIC")
+print("=" * 60)
+
+# Step 1: Initial facts
+facts = [
+    ("Human", "Socrates")
+]
+
+# Step 2: Inference rules
+rules = [
+    ("Human", "Mortal"),
+    ("Mortal", "Living")
+]
+
+# Step 3: Display initial facts
+print("\nSTEP 1: INITIAL FACTS")
+
+for fact in facts:
+    print(f"{fact[0]}({fact[1]})")
+
+# Display rules
+print("\nINFERENCE RULES")
+
+for premise, conclusion in rules:
+    print(f"If {premise}(x) THEN {conclusion}(x)")
+
+# Step 4: Query
+query = ("Living", "Socrates")
+
+print("\nSTEP 2: QUERY")
+print(f"Query: {query[0]}({query[1]})")
+
+# Step 5: Forward Chaining
+print("\nSTEP 3: FORWARD CHAINING")
+
+iteration = 1
+
+while True:
+    new_facts = []
+
+    print(f"\nIteration {iteration}")
+
+    for premise, conclusion in rules:
+
+        for fact in facts:
+
+            if fact[0] == premise:
+
+                new_fact = (conclusion, fact[1])
+
+                if new_fact not in facts and new_fact not in new_facts:
+
+                    print(f"Rule applied: {premise}(x) -> {conclusion}(x)")
+                    print(f"New fact: {conclusion}({fact[1]})")
+
+                    new_facts.append(new_fact)
+
+    # Stop if no new facts are generated
+    if not new_facts:
+        print("\nNo more new facts.")
+        break
+
+    facts.extend(new_facts)
+
+    iteration += 1
+
+# Step 6: Final result
+print("\nUPDATED KNOWLEDGE BASE")
+
+for fact in facts:
+    print(f"{fact[0]}({fact[1]})")
+
+print("\nSTEP 4: FINAL RESULT")
+
+if query in facts:
+    print(f"QUERY {query[0]}({query[1]}) IS PROVED.")
+    print("Forward Chaining Successful!")
+else:
+    print(f"QUERY {query[0]}({query[1]}) CANNOT BE PROVED.")
+    print("Forward Chaining Failed.")

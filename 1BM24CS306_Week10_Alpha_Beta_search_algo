@@ -1,0 +1,109 @@
+
+# Alpha-Beta Pruning using Minimax Algorithm
+
+MAX = 1000
+MIN = -1000
+
+def alpha_beta(depth, node, maximizing, values,
+               alpha, beta, max_depth):
+
+    # Leaf node
+    if depth == max_depth:
+        print("Leaf Node:", values[node])
+        return values[node]
+
+    if maximizing:
+        print("\nMAX Node at Level", depth)
+
+        best = MIN
+
+        for i in range(2):
+
+            child = 2 * node + i
+
+            print("\nExploring Child:", child)
+            value = alpha_beta(
+                depth + 1, child, False, values,
+                alpha, beta, max_depth
+            )
+
+            best = max(best, value)
+            alpha = max(alpha, best)
+
+            print("MAX Value:", best)
+            print("Alpha =", alpha, "Beta =", beta)
+
+            if beta <= alpha:
+                print("PRUNING OCCURRED!")
+                print("Remaining children are skipped.")
+                break
+
+        return best
+
+    else:
+        print("\nMIN Node at Level", depth)
+
+        best = MAX
+
+        for i in range(2):
+
+            child = 2 * node + i
+
+            print("\nExploring Child:", child)
+            value = alpha_beta(
+                depth + 1, child, True, values,
+                alpha, beta, max_depth
+            )
+
+            best = min(best, value)
+            beta = min(beta, best)
+
+            print("MIN Value:", best)
+            print("Alpha =", alpha, "Beta =", beta)
+
+            if beta <= alpha:
+                print("PRUNING OCCURRED!")
+                print("Remaining children are skipped.")
+                break
+
+        return best
+
+
+# Main Program
+
+print("=" * 60)
+print("       ALPHA-BETA PRUNING ALGORITHM")
+print("=" * 60)
+
+# Leaf node values
+values = [3, 5, 6, 9, 1, 2, 0, -1]
+
+max_depth = 3
+
+print("\nLeaf Node Values:")
+print(values)
+
+print("\nTree Structure:")
+print("                 MAX")
+print("              /       \\")
+print("            MIN       MIN")
+print("           /  \\      /  \\")
+print("          MAX MAX    MAX MAX")
+print("         / \\/ \\   / \\/ \\")
+print("        3  5 6  9 1  2  0 -1")
+
+print("\nStarting Alpha-Beta Pruning...")
+print("-" * 60)
+
+result = alpha_beta(
+    0, 0, True, values,
+    MIN, MAX, max_depth
+)
+
+print("\n" + "=" * 60)
+print("FINAL RESULT")
+print("=" * 60)
+
+print("Optimal Value:", result)
+print("Alpha-Beta Pruning Completed Successfully!")
+
